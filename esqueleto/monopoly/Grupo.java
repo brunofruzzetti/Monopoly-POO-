@@ -7,11 +7,11 @@ import java.util.ArrayList;
 public class Grupo {
 
     //Atributos
-    private ArrayList<Casilla> miembros; //Casillas miembros del grupo.
+    private ArrayList<Propiedad> miembros; //Casillas miembros del grupo.
     private String colorGrupo; //Color del grupo
     private int numCasillas; //Número de casillas del grupo.
 
-    public ArrayList<Casilla> getMiembros() {
+    public ArrayList<Propiedad> getMiembros() {
         return miembros;
     }
 
@@ -23,7 +23,7 @@ public class Grupo {
         return numCasillas;
     }
 
-    public void setMiembros(ArrayList<Casilla> miembros) {
+    public void setMiembros(ArrayList<Propiedad> miembros) {
         this.miembros = miembros;
     }
 
@@ -35,43 +35,61 @@ public class Grupo {
         this.numCasillas = numCasillas;
     }
 
-    //Constructor vacío.
     public Grupo() {
+        this.miembros = new ArrayList<>();
     }
 
     /*Constructor para cuando el grupo está formado por DOS CASILLAS:
     * Requiere como parámetros las dos casillas miembro y el color del grupo.
      */
-    public Grupo(Casilla cas1, Casilla cas2, String colorGrupo) {
+    public Grupo(Propiedad cas1, Propiedad cas2, String colorGrupo) {
         this.miembros = new ArrayList<>();
         this.colorGrupo = colorGrupo;
-        this.anhadirCasilla(cas1);
-        this.anhadirCasilla(cas2);
+        anhadirCasilla(cas1);
+        anhadirCasilla(cas2);
+        this.numCasillas = this.miembros.size();
     }
 
     /*Constructor para cuando el grupo está formado por TRES CASILLAS:
     * Requiere como parámetros las tres casillas miembro y el color del grupo.
      */
-    public Grupo(Casilla cas1, Casilla cas2, Casilla cas3, String colorGrupo) {
+    public Grupo(Propiedad cas1, Propiedad cas2, Propiedad cas3, String colorGrupo) {
         this.miembros = new ArrayList<>();
         this.colorGrupo = colorGrupo;
-        this.anhadirCasilla(cas1);
-        this.anhadirCasilla(cas2);
-        this.anhadirCasilla(cas3);
+        anhadirCasilla(cas1);
+        anhadirCasilla(cas2);
+        anhadirCasilla(cas3);
+        this.numCasillas = this.miembros.size();
     }
 
     /* Método que añade una casilla al array de casillas miembro de un grupo.
     * Parámetro: casilla que se quiere añadir.
      */
-    public void anhadirCasilla(Casilla miembro) {
-        if (miembros == null) {
-            miembros = new ArrayList<>();
-        }
+    public void anhadirCasilla(Propiedad miembro) {
         if (miembro != null && !miembros.contains(miembro)) {
-            miembros.add(miembro);
+            this.miembros.add(miembro);
             miembro.setGrupo(this);
-            numCasillas = miembros.size();
+            numCasillas = this.miembros.size();
         }
+    }
+
+    public boolean esDuenhoGrupo(Jugador jugador){
+        if (jugador == null || this.miembros.isEmpty()) return false;
+        for (Propiedad p : this.miembros){
+            if (!p.perteneceAJugador(jugador)){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean tieneHipotecadas() {
+        for (Propiedad p : this.miembros) {
+            if (p.isHipotecada()){
+                return true;
+            }
+        }
+        return false;
     }
 
     /*Método que comprueba si el jugador pasado tiene en su haber todas las casillas del grupo:
@@ -93,19 +111,16 @@ public class Grupo {
         }
     }
 
-    public boolean esDuenhoGrupo(Jugador jugador) {
-        if (jugador == null || miembros == null || miembros.isEmpty()) {
-        return false;
-    }
-        for (Casilla c : miembros) {
-            if (c.getDuenho() != jugador) {
-                return false;
+    public int contarEdificios(String tipo) {
+        int total = 0;
+        for (Propiedad p : this.miembros) {
+            if (p instanceof Solar) {
+                total += ((Solar) p).contarEdificios(tipo);
             }
         }
-        return true;
+        return total;
     }
-
-
+    
     /*Devuelve los edificios de cada casilla del grupo y, al final, qué se puede construir todavía
      * según los límites del grupo (N edificios de cada tipo, siendo N el número de solares; 4 casas
      * por solar, o N casas en el grupo cuando ya hay N hoteles).
@@ -113,7 +128,10 @@ public class Grupo {
     public String infoEdificios() {
         String salida = "";
         for (int i = 0; i < miembros.size(); i++) {
-            salida += miembros.get(i).infoEdificios() + (i < miembros.size() - 1 ? ",\n" : "\n");
+            Propiedad p = miembros.get(i);
+            if (p instanceof Solar) {
+                salida += ((Solar) p).infoEdificios() + (i < miembros.size() - 1 ? ",\n" : "\n");
+            }
         }
 
         int hoteles = contarEdificios("hotel");
@@ -121,7 +139,7 @@ public class Grupo {
         if (hoteles >= numCasillas) {
             restanCasas = Math.max(0, numCasillas - contarEdificios("casa"));
         } else {
-            for (Casilla c : miembros) {
+            for (Propiedad p : miembros) {
                 restanCasas += Math.max(0, 4 - c.contarEdificios("casa"));
             }
         }
@@ -163,21 +181,5 @@ public class Grupo {
         }
         return texto;
     }
-
-    //Devuelve el número de edificios de un tipo construidos en todas las casillas del grupo.
-    public int contarEdificios(String tipoEdificio) {
-        int n = 0;
-        for (Casilla c : miembros) {
-            n += c.contarEdificios(tipoEdificio);
-        }
-        return n;
-    }
-
-    public boolean hayHipotecas() {
-        for (Casilla c : miembros) {
-            if (c.getHipotecada()) return true;
-        }
-        return false;
-    }
-
 }
+

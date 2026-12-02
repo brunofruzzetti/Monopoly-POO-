@@ -3,12 +3,12 @@ package monopoly;
 import partida.*;
 
 
-public class Edificio {
+public abstract class Edificio {
 
     //Atributos
     private String id; //Identificador generado automáticamente (por ejemplo "casa-1").
     private String tipo; //casa, hotel, piscina o pista_deporte.
-    private Casilla casilla; //Solar en el que está construido.
+    // private Casilla casilla; //Solar en el que está construido.
     private Jugador duenho; //Jugador que lo ha construido.
     private float coste; //Precio pagado por construirlo.
 
@@ -26,10 +26,6 @@ public class Edificio {
         return tipo;
     }
 
-    public Casilla getCasilla() {
-        return casilla;
-    }
-
     public Jugador getDuenho() {
         return duenho;
     }
@@ -38,12 +34,19 @@ public class Edificio {
         return coste;
     }
 
+    public float getValorVenta() {
+        return this.coste / 2f;
+    }
+
+    public void setDuenho(Jugador duenho) {
+        this.duenho = duenho;
+    }
+
     /*Constructor principal. Parámetros: tipo de edificio, solar en el que se construye,
      * jugador que lo construye y coste. El identificador se genera automáticamente.
      */
-    public Edificio(String tipo, Casilla casilla, Jugador duenho, float coste) {
+    public Edificio(String tipo, Jugador duenho, float coste) {
         this.tipo = tipo;
-        this.casilla = casilla;
         this.duenho = duenho;
         this.coste = coste;
         this.id = generarId(tipo);
@@ -71,11 +74,12 @@ public class Edificio {
 
     //Devuelve la información del edificio (usado en 'listar edificios').
     public String infoEdificio() {
+        String nombreGrupo = (solar.getGrupo() != null) ? solar.getGrupo().getColorGrupo().toLowerCase() : "-";
         return "{\n"
                 + "  id: " + id + ",\n"
                 + "  propietario: " + duenho.getNombre() + ",\n"
-                + "  casilla: " + casilla.getNombre() + ",\n"
-                + "  grupo: " + casilla.getGrupo().getColorGrupo().toLowerCase() + ",\n"
+                + "  casilla: " + solar.getNombre() + ",\n"
+                + "  grupo: " + nombreGrupo + ",\n"
                 + "  coste: " + String.format("%.0f", coste) + "\n"
                 + "}";
     }
