@@ -140,7 +140,7 @@ public class Grupo {
             restanCasas = Math.max(0, numCasillas - contarEdificios("casa"));
         } else {
             for (Propiedad p : miembros) {
-                restanCasas += Math.max(0, 4 - c.contarEdificios("casa"));
+                restanCasas += Math.max(0, 4 - ((Solar) p).contarEdificios("casa"));
             }
         }
         int[] restan = {

@@ -19,6 +19,22 @@ public class Solar extends Propiedad{
 
     private ArrayList<Edificio> edificios; //Edificios construidos en la casilla (si es solar).
 
+    public float getPrecioCasa() { 
+        return precioCasa;
+    }
+    public float getPrecioHotel() { 
+        return precioHotel;
+    }
+    public float getPrecioPiscina() { 
+        return precioPiscina;
+    }
+    public float getPrecioPista() { 
+        return precioPista;
+    }
+    public ArrayList<Edificio> getEdificios() { 
+        return edificios;
+    }
+
     public Solar(String nombre, int posicion, float valor, Jugador duenho,
              float impuesto, float hipoteca,
              float precioCasa, float precioHotel, float precioPiscina, float precioPista,
@@ -37,28 +53,80 @@ public class Solar extends Propiedad{
     this.edificios = new ArrayList<>();
 }
 
-  /*  public void setDatosSolar(float hipoteca, float alquiler,
-                              float precioCasa, float precioHotel, float precioPiscina, float precioPista,
-                              float alquilerCasa, float alquilerHotel, float alquilerPiscina, float alquilerPista) {
-        setHipoteca(hipoteca);
-        setImpuesto(alquiler);
-        this.precioCasa = precioCasa;
-        this.precioHotel = precioHotel;
-        this.precioPiscina = precioPiscina;
-        this.precioPista = precioPista;
-        this.alquilerCasa = alquilerCasa;
-        this.alquilerHotel = alquilerHotel;
-        this.alquilerPiscina = alquilerPiscina;
-        this.alquilerPista = alquilerPista;
-    }
-*/
+@Override
+    public float valor() {
+        int nCasas = contarEdificios("casa");
+        int nHoteles = contarEdificios("hotel");
+        int nPiscinas = contarEdificios("piscina");
+        int nPistas = contarEdificios("pista_deporte");
 
+        if (nCasas == 0 && nHoteles == 0 && nPiscinas == 0 && nPistas == 0) {
+            float base = getImpuesto();
+            if (getGrupo() != null && getDuenho() != null && getGrupo().esDuenhoGrupo(getDuenho())) {
+                return base * 2;
+            }
+            return base;
+        }
+
+        float total = 0;
+        if (nCasas == 1) total += this.alquilerCasa;
+        else if (nCasas == 2) total += this.alquilerCasa * 3;
+        else if (nCasas == 3) total += this.alquilerCasa * 7.5f;
+        else if (nCasas >= 4) total += this.alquilerCasa * 9;
+
+        total += nHoteles * this.alquilerHotel;
+        total += nPiscinas * this.alquilerPiscina;
+        total += nPistas * this.alquilerPista;
+        return total;
+    }
+
+    @Override 
+    public boolean alquiler() {
+        return cobrarAlquilerA((getJugadorActual()), valor());
+    }
+
+    @Override 
+    public void hipotecarCasilla(Jugador jugador) {
+        if (!this.edificios.isEmpty()){
+            System.out.println(jugador.getNombre() + " no puede hipotecar " + getNombre() + "sin antes vender todos sus edificios");
+            return;
+        }
+        super.hipotecarCasilla(jugador);
+    }
+
+    @Override
+    public String infoCasilla() {
+        String propietario = (getDuenho() == null) ? "-" : getDuenho().getNombre();
+        return "{\n"
+                + "  tipo: solar,\n"
+                + "  grupo: " + (getGrupo() != null ? getGrupo().getColorGrupo() : "-") + ",\n"
+                + "  propietario: " + propietario + ",\n"
+                + "  valor: " + formato(getValor()) + ",\n"
+                + "  alquiler: " + formato(getImpuesto()) + ",\n"
+                + "  valor hotel: " + formato(this.precioHotel) + ",\n"
+                + "  valor casa: " + formato(this.precioCasa) + ",\n"
+                + "  valor piscina: " + formato(this.precioPiscina) + ",\n"
+                + "  valor pista de deporte: " + formato(this.precioPista) + ",\n"
+                + "  alquiler casa: " + formato(this.alquilerCasa) + ",\n"
+                + "  alquiler hotel: " + formato(this.alquilerHotel) + ",\n"
+                + "  alquiler piscina: " + formato(this.alquilerPiscina) + ",\n"
+                + "  alquiler pista de deporte: " + formato(this.alquilerPista) + "\n"
+                + "}";
+    }
+
+    /*Método para construir un edificio en la casilla. Parámetros:
+     * - Tipo de edificio (casa, hotel, piscina o pista_deporte).
+     * - Jugador que solicita la construcción (su avatar debe estar en la casilla).
+     * Reglas: el jugador debe ser dueño de todo el grupo; hotel requiere 4 casas (que se sustituyen),
+     * piscina un hotel y dos casas, pista de deporte dos hoteles. En un grupo de N solares
+     * no puede haber más de N edificios de cada tipo (las casas solo se limitan a N cuando ya hay N hoteles).
+     */
     public void edificar(String tipoEdificio, Jugador solicitante) {
         if (!perteneceAJugador(solicitante)) {
             System.out.println("No se puede edificar en " + getNombre() + " porque no pertenece a " + solicitante.getNombre() + ".");
             return;
         }
-       if (!estaAvatar(solicitante.getAvatar())) {
+        if (!estaAvatar(solicitante.getAvatar())) {
             System.out.println("El avatar de " + solicitante.getNombre() + " no está en la casilla " + getNombre() + ".");
             return;
         }
@@ -159,44 +227,74 @@ public class Solar extends Propiedad{
                 + ". La fortuna de " + solicitante.getNombre() + " se reduce en " + formato(precio) + "€.");
     }
 
-@Override
-    public float valor() {
-        int nCasas = contarEdificios("casa");
-        int nHoteles = contarEdificios("hotel");
-        int nPiscinas = contarEdificios("piscina");
-        int nPistas = contarEdificios("pista_deporte");
-
-        if (nCasas == 0 && nHoteles == 0 && nPiscinas == 0 && nPistas == 0) {
-            float base = getImpuesto();
-            if (getGrupo() != null && getDuenho() != null && getGrupo().esDuenhoGrupo(getDuenho())) {
-                return base * 2;
-            }
-            return base;
-        }
-
-        float total = 0;
-        if (nCasas == 1) total += this.alquilerCasa;
-        else if (nCasas == 2) total += this.alquilerCasa * 3;
-        else if (nCasas == 3) total += this.alquilerCasa * 7.5f;
-        else if (nCasas >= 4) total += this.alquilerCasa * 9;
-
-        total += nHoteles * this.alquilerHotel;
-        total += nPiscinas * this.alquilerPiscina;
-        total += nPistas * this.alquilerPista;
-        return total;
-    }
-
-    @Override 
-    public boolean alquiler() {
-        return cobrarAlquilerA((getJugadorActual()), valor());
-    }
-
-    @Override 
-    public void hipotecarCasilla(Jugador jugador) {
-        if (!this.edificios.isEmpty()){
-            System.out.println(jugador.getNombre() + " no puede hipotecar " + getNombre() + "sin antes vender todos sus edificios");
+    public void venderEdificios(String tipoEdificio, int cantidad, Jugador solicitante) {
+        if (!perteneceAJugador(solicitante)) {
+            System.out.println("No se puede vender " + tipoEdificio + " en " + getNombre() + ". No pertenece a " + solicitante.getNombre() + ".");
             return;
         }
-        super.hipotecarCasilla(jugador);
+        String tipo = tipoEdificio.toLowerCase().trim();
+        int disponibles = contarEdificios(tipo);
+        if (disponibles == 0) {
+            System.out.println("No se puede vender " + tipo + " en " + getNombre() + ". No hay ningún edificio de ese tipo.");
+            return;
+        }
+        if (disponibles < cantidad) {
+            System.out.println("Solamente se pueden vender " + disponibles + " " + tipo + "(s) en " + getNombre() + ".");
+            return;
+        }
+
+        int vendidos = 0;
+        float dineroRecibido = 0;
+        for (int i = this.edificios.size() - 1; i >= 0 && vendidos < cantidad; i--) {
+            Edificio e = this.edificios.get(i);
+            if (e.getTipo().equals(tipo)) {
+                dineroRecibido += e.getValorVenta();
+                this.edificios.remove(i);
+                solicitante.eliminarEdificio(e);
+                vendidos++;
+            }
+        }
+
+        solicitante.sumarFortuna(dineroRecibido);
+        System.out.println(solicitante.getNombre() + " ha vendido " + vendidos + " " + tipo + "(s) en " + getNombre()
+                + ", recibiendo " + formato(dineroRecibido) + "€. En la propiedad queda(n) "
+                + contarEdificios(tipo) + " " + tipo + "(s).");
     }
+    
+    //Devuelve el número de edificios de un tipo (casa, hotel, piscina o pista_deporte) construidos en la casilla.
+    public int contarEdificios(String tipo) {
+        int contador = 0;
+        for (Edificio e : this.edificios) {
+            if (e.getTipo().equalsIgnoreCase(tipo)) {
+                contador++;
+            }
+        }
+        return contador;
+    }
+
+    public String infoEdificios() {
+        String lista = "[";
+        for (int i = 0; i < edificios.size(); i++) {
+            lista += edificios.get(i).getId() + (i < edificios.size() - 1 ? ", " : "");
+        }
+        lista += "]";
+        return "{\n"
+                + "  propiedad: " + getNombre() + ",\n"
+                + "  edificios: " + lista + "\n"
+                + "}";
+    }
+
+    @Override
+    public String casEnVenta() {
+        return "{\n"
+                + "  tipo: solar,\n"
+                + "  grupo: " + (getGrupo() != null ? getGrupo().getColorGrupo() : "-") + ",\n"
+                + "  valor: " + formato(getValor()) + "\n"
+                + "}";
+    }
+
+
+
+
+
 }

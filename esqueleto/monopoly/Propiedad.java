@@ -65,6 +65,18 @@ public abstract class Propiedad extends Casilla {
 
     public abstract float valor();
 
+    @Override
+    public String infoCasilla() {
+        String propietario = (getDuenho() == null) ? "-" : getDuenho().getNombre();
+        String tipoStr = (this instanceof Transporte) ? "transporte" : "servicios";
+        return "{\n"
+                + "  tipo: " + tipoStr + ",\n"
+                + "  propietario: " + propietario + ",\n"
+                + "  valor: " + formato(this.valor) + ",\n"
+                + "  alquiler: " + formato(this.impuesto) + "\n"
+                + "}";
+    }
+
     public void comprar(Jugador jugador) {
         if (getDuenho() == null || !getDuenho().getNombre().equalsIgnoreCase("banca")) {
             System.out.println("La casilla " + getNombre() + " ya pertenece a " + getDuenho());
@@ -114,11 +126,11 @@ public abstract class Propiedad extends Casilla {
             return;
         }
         if (this.hipotecada){
-            System.out.println(solicitante.getNombre() + " no puede hipotecar " + nombre + ". Ya está hipotecada.");
+            System.out.println(solicitante.getNombre() + " no puede hipotecar " + getNombre() + ". Ya está hipotecada.");
             return;
         }
         if (this.hipoteca <= 0){
-            System.out.println(solicitante.getNombre() + " no puede hipotecar " + nombre + ". Este tipo de casilla no se puede hipotecar.");
+            System.out.println(solicitante.getNombre() + " no puede hipotecar " + getNombre() + ". Este tipo de casilla no se puede hipotecar.");
             return;
         }
         solicitante.sumarFortuna(this.hipoteca);
@@ -129,20 +141,20 @@ public abstract class Propiedad extends Casilla {
 
     public void deshipotecarCasilla(Jugador solicitante){
         if (!perteneceAJugador(solicitante)){
-            System.out.println(solicitante.getNombre() + " no puede deshipotecar " + nombre + ". No es una propiedad que le pertenece.");
+            System.out.println(solicitante.getNombre() + " no puede deshipotecar " + getNombre() + ". No es una propiedad que le pertenece.");
             return;
         }
         if (!this.hipotecada){
-            System.out.println(solicitante.getNombre() + " no puede deshipotecar " + nombre + ". No está hipotecada.");
+            System.out.println(solicitante.getNombre() + " no puede deshipotecar " + getNombre() + ". No está hipotecada.");
             return;
         }
         if (solicitante.getFortuna() < this.hipoteca){
-            System.out.println(solicitante.getNombre() + " no tiene dinero suficiente para deshipotecar " + nombre + ".");
+            System.out.println(solicitante.getNombre() + " no tiene dinero suficiente para deshipotecar " + getNombre() + ".");
             return;
         }
         solicitante.sumarGastos(this.hipoteca);
         this.hipotecada = false;
-        System.out.println(solicitante.getNombre() + " paga " + (long) this.hipoteca + "€ por deshipotecar " + nombre + "."
+        System.out.println(solicitante.getNombre() + " paga " + (long) this.hipoteca + "€ por deshipotecar " + getNombre() + "."
                 + (grupo == null ? "" : " Ahora puede recibir alquileres y edificar en el grupo " + grupo.getColorGrupo() + "."));
     }
 

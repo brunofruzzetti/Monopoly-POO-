@@ -7,8 +7,7 @@ public abstract class Edificio {
 
     //Atributos
     private String id; //Identificador generado automáticamente (por ejemplo "casa-1").
-    private String tipo; //casa, hotel, piscina o pista_deporte.
-    // private Casilla casilla; //Solar en el que está construido.
+    private Solar solar; 
     private Jugador duenho; //Jugador que lo ha construido.
     private float coste; //Precio pagado por construirlo.
 
@@ -22,9 +21,7 @@ public abstract class Edificio {
         return id;
     }
 
-    public String getTipo() {
-        return tipo;
-    }
+    public abstract String getTipo();
 
     public Jugador getDuenho() {
         return duenho;
@@ -45,11 +42,11 @@ public abstract class Edificio {
     /*Constructor principal. Parámetros: tipo de edificio, solar en el que se construye,
      * jugador que lo construye y coste. El identificador se genera automáticamente.
      */
-    public Edificio(String tipo, Jugador duenho, float coste) {
-        this.tipo = tipo;
+    public Edificio(Solar solar, Jugador duenho, float coste) {
+        this.solar = solar;
         this.duenho = duenho;
         this.coste = coste;
-        this.id = generarId(tipo);
+        this.id = generarId(getTipo());
     }
 
     //Genera un identificador único con el formato "tipo-n".

@@ -3,6 +3,7 @@ package partida;
 import java.util.ArrayList;
 
 import monopoly.Casilla;
+import monopoly.Parking;
 import monopoly.Tablero;
 import monopoly.Valor;
 
@@ -103,7 +104,7 @@ public class Carta {
                     transporte.getDuenho().sumarFortuna(doble);
                     jugador.getEstadisticas().sumarPagoAlquileres(doble);
                     transporte.getDuenho().getEstadisticas().sumarCobroAlquileres(doble);
-                    transporte.sumarDineroAcomulado(doble);
+                    transporte.sumarDineroAcumulado(doble);
                     System.out.println(jugador.getNombre() + " paga " + (long) doble + "€ de alquiler a " + transporte.getDuenho().getNombre() + ".");
                     return true;
                 }
@@ -203,7 +204,10 @@ public class Carta {
         }
         jugador.sumarGastos(cantidad);
         jugador.getEstadisticas().sumarPagoTasasImpuestos(cantidad);
-        tablero.encontrar_casilla("Parking").sumarValor(cantidad);
+        Casilla parking = tablero.encontrar_casilla("Parking");
+        if (parking instanceof Parking) {
+            ((Parking) parking).sumarValor(cantidad);
+        }
         System.out.println(jugador.getNombre() + " paga " + (long) cantidad + "€ por " + motivo + ".");
         return true;
     }

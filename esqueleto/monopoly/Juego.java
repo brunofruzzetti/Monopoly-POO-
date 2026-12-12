@@ -579,7 +579,11 @@ public class Juego {
             System.out.println("No existe la casilla " + nombre);
             return;
         }
-        casilla.comprarCasilla(jugadorActual, banca);
+        if (casilla instanceof Propiedad){
+            ((Propiedad) casilla).comprar(jugadorActual);
+        } else {
+            System.out.println("La casilla " + nombre + " no se puede comprar.");
+        }
     }
 
     //Si el jugador tiene una deuda y ya puede pagarla, la salda y vuelve a ser solvente.
@@ -597,7 +601,10 @@ public class Juego {
             j.getAcreedor().getEstadisticas().sumarCobroAlquileres(d);
             System.out.println(j.getNombre() + " salda su deuda de " + (long) d + "€ con " + j.getAcreedor().getNombre() + ".");
         } else {
-            tablero.encontrar_casilla("Parking").sumarValor(d);
+            Casilla parking = tablero.encontrar_casilla("Parking");
+            if (parking instanceof Parking) {
+                ((Parking) parking).sumarValor(d);
+            }
             j.getEstadisticas().sumarPagoTasasImpuestos(d);
             System.out.println(j.getNombre() + " salda su deuda de " + (long) d + "€ con el Parking.");
         }
@@ -618,8 +625,12 @@ public class Juego {
             System.out.println("La casilla " + nombreCasilla + " no existe.");
             return;
         }
-        casilla.hipotecarCasilla(jugadorActual);
-        intentarSaldarDeuda(jugadorActual);
+        if (casilla instanceof Propiedad){
+            ((Propiedad) casilla).hipotecarCasilla(jugadorActual);
+            intentarSaldarDeuda(jugadorActual);
+        } else {
+            System.out.println("La casilla " + nombreCasilla + " no se puede hipotecar.");
+        }
     }
     /*Método que ejecuta todas las acciones realizadas con el comando 'deshipotecar nombre_casilla'.
     * Parámetro: cadena de caracteres con el nombre de la casilla.
@@ -635,7 +646,11 @@ public class Juego {
             System.out.println("La casilla " + nombreCasilla + " no existe.");
             return;
         }
-        casilla.deshipotecarCasilla(jugadorActual);
+        if (casilla instanceof Propiedad) {
+            ((Propiedad) casilla).deshipotecarCasilla(jugadorActual);
+        } else {
+            System.out.println("La casilla " + nombreCasilla + " no se puede deshipotecar.");
+        }
     }
 
     /*Método que ejecuta todas las acciones realizadas con el comando 'edificar tipo_edificio'.
@@ -652,7 +667,12 @@ public class Juego {
             return;
         }
         Jugador jugadorActual = jugadores.get(turno);
-        jugadorActual.getAvatar().getLugar().edificar(tipo, jugadorActual);
+        Casilla lugar = jugadorActual.getAvatar().getLugar();
+        if (lugar instanceof Solar) {
+            ((Solar) lugar). edificar(tipo, jugadorActual);
+        } else {
+            System.out.println("No se puede edificar en " + lugar.getNombre() + " porque no es un solar.");
+        }
     }
 
     //Convierte "casa", "casas", "hoteles"... al tipo con el que se guardan los edificios. Devuelve null si no existe.
@@ -690,8 +710,12 @@ public class Juego {
             System.out.println("No existe la casilla " + nombreCasilla);
             return;
         }
-        casilla.venderEdificios(tipo, cantidad, jugadorActual);
-        intentarSaldarDeuda(jugadorActual);
+        if (casilla instanceof Solar) {
+            ((Solar) casilla).venderEdificios(tipoEdificio, cantidad, jugadorActual);
+            intentarSaldarDeuda(jugadorActual);
+        } else {
+            System.out.println("No se pueden vender edificios en " + nombreCasilla + " porque no es un solar.");
+        }
     }
 
     //Método que ejecuta todas las acciones relacionadas con el comando 'salir carcel' pagando la cantidad de 500.000€. 
@@ -736,25 +760,19 @@ public class Juego {
     }
 
     //Método que realiza las acciones asociadas al comando 'listar edificios grupo'.
-    private void listarEdificios(String color) {
-        for (Grupo g : tablero.getGrupos().values()) {
-            if (normalizar(g.getColorGrupo()).equals(normalizar(color))) {
-                System.out.println(g.infoEdificios());
-                return;
-            }
-        }
-        System.out.println("No existe el grupo " + color + ".");
-    }
-
     private void listarVenta() {
-        if(banca.getPropiedades().isEmpty()){ System.out.println("No hay propiedades en venta.");
-            return; 
-        }
-        ArrayList<Casilla> enVenta = banca.getPropiedades();
-        for(int i = 0; i < enVenta.size(); i++){
-            System.out.println(enVenta.get(i).casEnVenta() + (i < enVenta.size() - 1 ? "," : ""));
+    if (banca.getPropiedades().isEmpty()) {
+        System.out.println("No hay propiedades en venta.");
+        return;
+    }
+    ArrayList<Casilla> enVenta = banca.getPropiedades();
+    for (int i = 0; i < enVenta.size(); i++) {
+        Casilla c = enVenta.get(i);
+        if (c instanceof Propiedad) {
+            System.out.println(((Propiedad) c).casEnVenta() + (i < enVenta.size() - 1 ? "," : ""));
         }
     }
+}
 
     // Método que realiza las acciones asociadas al comando 'listar jugadores'.
     private void listarJugadores() {
@@ -858,7 +876,7 @@ public class Juego {
             }
             float patrimonio = a.getFortuna();
             for(Casilla c : a.getPropiedades()){
-                patrimonio += c.getValor();
+                patrimonio += ((Propiedad) c).getValor();
             }
             for(Edificio e : a.getEdificios()){
                 patrimonio += e.getCoste();
@@ -869,7 +887,7 @@ public class Juego {
             }
         }
 
-        String nombreRentable = (rentable == null || rentable.getDineroAcomulado() == 0) ? "-" : rentable.getNombre();
+        String nombreRentable = (rentable == null || rentable.getDineroAcumulado() == 0) ? "-" : rentable.getNombre();
         String nombreFrecuentado = (frecuentado == null || frecuentado.getFrecuentado() == 0) ? "-" : frecuentado.getNombre();
         String nombreGrupo = (grupoRentable == null) ? "-" : grupoRentable;
 
