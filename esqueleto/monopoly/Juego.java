@@ -28,6 +28,7 @@ public class Juego {
     private boolean tirado; //Booleano para comprobar si el jugador que tiene el turno ha tirado o no.
     private boolean solvente; //Booleano para comprobar si el jugador que tiene el turno es solvente, es decir, si ha pagado sus deudas.
     private boolean terminar = false; //decide cuando acabar un bucle interno
+    private ArrayList<Trato> tratos = new ArrayList<>(); //Tratos propuestos y aún no aceptados ni eliminados.
 
     //geters
     public ArrayList<Jugador> getJugadores() {
@@ -414,6 +415,61 @@ public class Juego {
 
             $> estadisticas <jugador>
             Se muestran las estadísticas que están relacionadas con la evolución de un jugador
+            */
+            case "trato":
+                try {
+                    proponerTrato(comando);
+                } catch (TratoException e) {
+                    System.out.println("No se puede proponer el trato: " + e.getMessage());
+                }
+                break;
+            /*
+            $> trato Luis: cambiar (Solar14, Solar10)
+            $> trato Pedro: cambiar (Solar1, 2500000)
+            $> trato Maria: cambiar (Solar1, Solar14 y 300000)
+            $> trato Maria: cambiar (Solar1 y 300000, Solar14)
+            el jugador con el turno propone un trato a otro jugador
+            */
+            case "aceptar":
+                if (partes.length != 2) {
+                    System.out.println("Argumentos incorrectos, uso: $> aceptar idTrato");
+                    break;
+                }
+                try {
+                    aceptarTrato(partes[1]);
+                } catch (TratoException e) {
+                    System.out.println("El trato no puede ser aceptado: " + e.getMessage());
+                }
+                break;
+            /*
+            $> aceptar trato20
+            el jugador con el turno acepta un trato que le han propuesto
+            */
+            case "tratos":
+                if (partes.length != 1) {
+                    System.out.println("Argumentos incorrectos, uso: $> tratos");
+                    break;
+                }
+                listarTratos();
+                break;
+            /*
+            $> tratos
+            lista los tratos propuestos al jugador con el turno
+            */
+            case "eliminar":
+                if (partes.length != 2) {
+                    System.out.println("Argumentos incorrectos, uso: $> eliminar idTrato");
+                    break;
+                }
+                try {
+                    eliminarTrato(partes[1]);
+                } catch (TratoException e) {
+                    System.out.println("No se puede eliminar el trato: " + e.getMessage());
+                }
+                break;
+            /*
+            $> eliminar trato20
+            el jugador con el turno elimina un trato que ha propuesto y que no se ha aceptado
             */
             case "exit":
                 terminar = true;
@@ -849,6 +905,150 @@ public class Juego {
 
         // Mostrar el jugador que tiene el turno.
         System.out.println("El jugador actual es " + jugadores.get(turno).getNombre() + ".");
+
+        // Mostrar automáticamente los tratos que le han propuesto.
+        if (!tratosPropuestosA(jugadores.get(turno)).isEmpty()) {
+            System.out.println("Tienes tratos pendientes:");
+            listarTratos();
+        }
+    }
+
+    // ===================== TRATOS =====================
+
+    //Devuelve los tratos pendientes propuestos a un jugador.
+    private ArrayList<Trato> tratosPropuestosA(Jugador j) {
+        ArrayList<Trato> lista = new ArrayList<>();
+        for (Trato t : tratos) {
+            if (t.getRecibe() == j) lista.add(t);
+        }
+        return lista;
+    }
+
+    private Trato buscarTrato(String id) {
+        for (Trato t : tratos) {
+            if (t.getId().equalsIgnoreCase(id)) return t;
+        }
+        return null;
+    }
+
+    private Jugador buscarJugador(String nombre) {
+        for (Jugador j : jugadores) {
+            if (normalizar(j.getNombre()).equals(normalizar(nombre))) return j;
+        }
+        return null;
+    }
+
+    /*
+     * Interpreta una parte del trato ("Solar1", "300000", "Solar1 y 300000" o "300000 y Solar1").
+     * Devuelve en resultado[0] la propiedad (o null) y en resultado[1] el dinero (o 0).
+     */
+    private Object[] interpretarParteTrato(String texto) throws TratoException {
+        Propiedad propiedad = null;
+        float dinero = 0;
+        String[] elementos = texto.trim().split("\\s+y\\s+");
+        if (elementos.length > 2) {
+            throw new TratoException("cada parte del trato puede tener como mucho una propiedad y una cantidad de dinero.");
+        }
+        for (String e : elementos) {
+            e = e.trim().replace("€", "");
+            if (e.isEmpty()) throw new TratoException("formato incorrecto.");
+            if (e.matches("\\d+(\\.\\d+)?")) {
+                if (dinero > 0) throw new TratoException("solo se puede indicar una cantidad de dinero por parte.");
+                dinero = Float.parseFloat(e);
+                if (dinero <= 0) throw new TratoException("la cantidad de dinero debe ser positiva.");
+            } else {
+                if (propiedad != null) throw new TratoException("solo se puede indicar una propiedad por parte.");
+                Casilla c = tablero.encontrar_casilla(e);
+                if (c == null) throw new TratoException("no existe la casilla " + e + ".");
+                if (!(c instanceof Propiedad)) throw new TratoException(c.getNombre() + " no es una propiedad.");
+                propiedad = (Propiedad) c;
+            }
+        }
+        return new Object[]{propiedad, dinero};
+    }
+
+    /*
+     * $> trato <jugador>: cambiar (<lo que doy>, <lo que pido>)
+     * Lanza TratoException si el formato no es correcto o el trato no se puede llevar a cabo.
+     */
+    private void proponerTrato(String comando) throws TratoException {
+        if (jugadores.isEmpty()) throw new TratoException("no hay jugadores registrados.");
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("^\\s*trato\\s+(.+?)\\s*:\\s*cambiar\\s*\\((.+),(.+)\\)\\s*$", java.util.regex.Pattern.CASE_INSENSITIVE)
+                .matcher(comando);
+        if (!m.matches()) {
+            throw new TratoException("formato incorrecto, uso: $> trato jugador: cambiar (propiedad1 [y dinero], propiedad2 [y dinero])");
+        }
+        Jugador propone = jugadores.get(turno);
+        Jugador recibe = buscarJugador(m.group(1));
+        if (recibe == null) throw new TratoException("no existe el jugador " + m.group(1) + ".");
+        if (recibe == propone) throw new TratoException("no puedes proponerte un trato a ti mismo.");
+
+        Object[] doy = interpretarParteTrato(m.group(2));
+        Object[] pido = interpretarParteTrato(m.group(3));
+        Propiedad propDoy = (Propiedad) doy[0];
+        float dineroDoy = (Float) doy[1];
+        Propiedad propPido = (Propiedad) pido[0];
+        float dineroPido = (Float) pido[1];
+
+        if (dineroDoy > 0 && dineroPido > 0) {
+            throw new TratoException("no se puede intercambiar dinero por dinero en el mismo trato.");
+        }
+        if (propDoy == null && propPido == null) {
+            throw new TratoException("en el trato debe haber al menos una propiedad.");
+        }
+        if (propDoy != null && propDoy == propPido) {
+            throw new TratoException("no se puede cambiar una propiedad por sí misma.");
+        }
+
+        Trato t = new Trato(propone, recibe, propDoy, dineroDoy, propPido, dineroPido);
+        t.comprobar(); //lanza la excepción si alguna propiedad no es de su dueño o falta dinero
+        t.asignarId();
+        tratos.add(t);
+        System.out.println(t.pregunta() + " (" + t.getId() + ")");
+    }
+
+    // $> aceptar <idTrato>: solo lo puede aceptar el jugador al que se le propuso, en su turno.
+    private void aceptarTrato(String id) throws TratoException {
+        if (jugadores.isEmpty()) throw new TratoException("no hay jugadores registrados.");
+        Jugador actual = jugadores.get(turno);
+        Trato t = buscarTrato(id);
+        if (t == null || t.getRecibe() != actual) {
+            throw new TratoException("no tienes ningún trato propuesto con id " + id + ".");
+        }
+        t.comprobar(); //Si falla, el trato sigue pendiente.
+        t.ejecutar();
+        tratos.remove(t);
+        System.out.println("Se ha aceptado el siguiente trato con " + t.getPropone().getNombre() + ": le doy "
+                + t.loQueDaQuienRecibe() + " y " + t.getPropone().getNombre() + " me da " + t.loQueDaQuienPropone() + ".");
+    }
+
+    // $> tratos: lista los tratos propuestos al jugador con el turno.
+    private void listarTratos() {
+        if (jugadores.isEmpty()) {
+            System.out.println("No hay jugadores registrados");
+            return;
+        }
+        ArrayList<Trato> lista = tratosPropuestosA(jugadores.get(turno));
+        if (lista.isEmpty()) {
+            System.out.println("No tienes tratos propuestos.");
+            return;
+        }
+        for (int i = 0; i < lista.size(); i++) {
+            System.out.println(lista.get(i) + (i < lista.size() - 1 ? "," : ""));
+        }
+    }
+
+    // $> eliminar <idTrato>: solo el jugador que lo propuso puede eliminarlo.
+    private void eliminarTrato(String id) throws TratoException {
+        if (jugadores.isEmpty()) throw new TratoException("no hay jugadores registrados.");
+        Trato t = buscarTrato(id);
+        if (t == null) throw new TratoException("no existe el trato " + id + ".");
+        if (t.getPropone() != jugadores.get(turno)) {
+            throw new TratoException("solo " + t.getPropone().getNombre() + " puede eliminar el " + t.getId() + ".");
+        }
+        tratos.remove(t);
+        System.out.println("Se ha eliminado el " + t.getId() + ".");
     }
 
 
