@@ -744,7 +744,20 @@ public class Juego {
     }
 
     // Método que realiza las acciones asociadas al comando 'listar enventa'.
+
     //Método que realiza las acciones asociadas al comando 'listar edificios'.
+    // Con argumentos
+    private void listarEdificios(String color) {
+        for (Grupo g : tablero.getGrupos().values()) {
+            if (normalizar(g.getColorGrupo()).equals(normalizar(color))) {
+                System.out.println(g.infoEdificios());
+                return;
+            }
+        }
+        System.out.println("No existe el grupo " + color + ".");
+    }
+
+    // Sin argumentos
     private void listarEdificios() {
         ArrayList<Edificio> edificios = new ArrayList<>();
         for (Jugador j : jugadores) {

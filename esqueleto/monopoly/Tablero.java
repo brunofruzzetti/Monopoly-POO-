@@ -142,18 +142,18 @@ public class Tablero {
     private Solar crearSolar(String nombre, int posicion, float precio, float hipoteca,
                              float precioCasa, float precioHotel, float precioPiscina, float precioPista,
                              float alquiler, float alquilerCasa, float alquilerHotel, float alquilerPiscina, float alquilerPista) {
-        return new Solar(nombre, posicion, precio, banca, hipoteca, precioCasa, precioHotel, precioPiscina, precioPista, alquiler, alquilerCasa, alquilerHotel, alquilerPiscina, alquilerPista);
+        return new Solar(nombre, posicion, precio, banca, alquiler,  hipoteca, precioCasa, precioHotel, precioPiscina, precioPista, alquilerCasa, alquilerHotel, alquilerPiscina, alquilerPista);
     }
 
     //Crea los ocho grupos de solares y los guarda en el HashMap con el color como clave.
     private void generarGrupos() {
         anhadirGrupo(new Grupo((Propiedad) encontrar_casilla("Solar1"), (Propiedad) encontrar_casilla("Solar2"), "Marron"));
-        anhadirGrupo(new Grupo((Propiedad) encontrar_casilla("Solar3"), (Propiedad) encontrar_casilla("Solar4"), encontrar_casilla("Solar5"), "Celeste"));
-        anhadirGrupo(new Grupo((Propiedad) encontrar_casilla("Solar6"), (Propiedad) encontrar_casilla("Solar7"), encontrar_casilla("Solar8"), "Rosa"));
-        anhadirGrupo(new Grupo((Propiedad) encontrar_casilla("Solar9"), (Propiedad) encontrar_casilla("Solar10"), encontrar_casilla("Solar11"), "Naranja"));
-        anhadirGrupo(new Grupo((Propiedad) encontrar_casilla("Solar12"), (Propiedad) encontrar_casilla("Solar13"), encontrar_casilla("Solar14"), "Rojo"));
-        anhadirGrupo(new Grupo((Propiedad) encontrar_casilla("Solar15"), (Propiedad) encontrar_casilla("Solar16"), encontrar_casilla("Solar17"), "Amarillo"));
-        anhadirGrupo(new Grupo((Propiedad) encontrar_casilla("Solar18"), (Propiedad) encontrar_casilla("Solar19"), encontrar_casilla("Solar20"), "Verde"));
+        anhadirGrupo(new Grupo((Propiedad) encontrar_casilla("Solar3"), (Propiedad) encontrar_casilla("Solar4"), (Propiedad) encontrar_casilla("Solar5"), "Celeste"));
+        anhadirGrupo(new Grupo((Propiedad) encontrar_casilla("Solar6"), (Propiedad) encontrar_casilla("Solar7"), (Propiedad) encontrar_casilla("Solar8"), "Rosa"));
+        anhadirGrupo(new Grupo((Propiedad) encontrar_casilla("Solar9"), (Propiedad) encontrar_casilla("Solar10"), (Propiedad) encontrar_casilla("Solar11"), "Naranja"));
+        anhadirGrupo(new Grupo((Propiedad) encontrar_casilla("Solar12"), (Propiedad) encontrar_casilla("Solar13"), (Propiedad) encontrar_casilla("Solar14"), "Rojo"));
+        anhadirGrupo(new Grupo((Propiedad) encontrar_casilla("Solar15"), (Propiedad) encontrar_casilla("Solar16"), (Propiedad) encontrar_casilla("Solar17"), "Amarillo"));
+        anhadirGrupo(new Grupo((Propiedad) encontrar_casilla("Solar18"), (Propiedad) encontrar_casilla("Solar19"), (Propiedad) encontrar_casilla("Solar20"), "Verde"));
         anhadirGrupo(new Grupo((Propiedad) encontrar_casilla("Solar21"), (Propiedad) encontrar_casilla("Solar22"), "Morado"));
     }
 
@@ -239,21 +239,21 @@ public class Tablero {
         this.cartasComunidad = new ArrayList<>();
 
         // Cartas de Suerte(1 a 7)
-        cartasSuerte.add(new Carta(1, "Suerte", "Decides hacer un viaje de placer. Avanza hasta Solar19. Si pasas por Salida, cobras 2000000€."));
-        cartasSuerte.add(new Carta(2, "Suerte", "Los acreedores te persiguen por impago. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2000000€."));
-        cartasSuerte.add(new Carta(3, "Suerte", "¡Has ganado el bote de la lotería! Recibe 1000000€."));
-        cartasSuerte.add(new Carta(4, "Suerte", "Has sido elegido presidente de la junta directiva. Paga a cada jugador 250000€."));
-        cartasSuerte.add(new Carta(5, "Suerte", "¡Hora punta de tráfico! Retrocede tres casillas."));
-        cartasSuerte.add(new Carta(6, "Suerte", "Te multan por usar el móvil mientras conduces. Paga 150000€."));
-        cartasSuerte.add(new Carta(7, "Suerte", "Avanza hasta la casilla de transporte más cercana. Si no tiene dueño, puedes comprarla. Si tiene dueño, paga al dueño el doble de la operación indicada."));
+        cartasSuerte.add(new CartaSuerte(1, "Decides hacer un viaje de placer. Avanza hasta Solar19. Si pasas por Salida, cobras 2000000€."));
+        cartasSuerte.add(new CartaSuerte(2, "Los acreedores te persiguen por impago. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2000000€."));
+        cartasSuerte.add(new CartaSuerte(3, "¡Has ganado el bote de la lotería! Recibe 1000000€."));
+        cartasSuerte.add(new CartaSuerte(4, "Has sido elegido presidente de la junta directiva. Paga a cada jugador 250000€."));
+        cartasSuerte.add(new CartaSuerte(5, "¡Hora punta de tráfico! Retrocede tres casillas."));
+        cartasSuerte.add(new CartaSuerte(6, "Te multan por usar el móvil mientras conduces. Paga 150000€."));
+        cartasSuerte.add(new CartaSuerte(7, "Avanza hasta la casilla de transporte más cercana. Si no tiene dueño, puedes comprarla. Si tiene dueño, paga al dueño el doble de la operación indicada."));
 
         // Cartas de Comunidad(1 a 7)
-        cartasComunidad.add(new Carta(1, "Comunidad", "Paga 500000€ por un fin de semana en un balneario de 5 estrellas."));
-        cartasComunidad.add(new Carta(2, "Comunidad", "Te investigan por fraude de identidad. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2000000€."));
-        cartasComunidad.add(new Carta(3, "Comunidad", "Colócate en la casilla de Salida. Cobra 2000000€."));
-        cartasComunidad.add(new Carta(4, "Comunidad", "Devolución de Hacienda. Cobra 500000€."));
-        cartasComunidad.add(new Carta(5, "Comunidad", "Retrocede hasta Solar1 para comprar antigüedades exóticas."));
-        cartasComunidad.add(new Carta(6, "Comunidad", "Ve a Solar20 para disfrutar del San Fermín. Si pasas por la casilla de Salida, cobra 2000000€."));
+        cartasComunidad.add(new CartaCajaComunidad(1, "Paga 500000€ por un fin de semana en un balneario de 5 estrellas."));
+        cartasComunidad.add(new CartaCajaComunidad(2, "Te investigan por fraude de identidad. Ve a la Cárcel. Ve directamente sin pasar por la casilla de Salida y sin cobrar los 2000000€."));
+        cartasComunidad.add(new CartaCajaComunidad(3, "Colócate en la casilla de Salida. Cobra 2000000€."));
+        cartasComunidad.add(new CartaCajaComunidad(4, "Devolución de Hacienda. Cobra 500000€."));
+        cartasComunidad.add(new CartaCajaComunidad(5, "Retrocede hasta Solar1 para comprar antigüedades exóticas."));
+        cartasComunidad.add(new CartaCajaComunidad(6, "Ve a Solar20 para disfrutar del San Fermín. Si pasas por la casilla de Salida, cobra 2000000€."));
     }
 
     public Carta sacarCartaSuerte() {

@@ -34,6 +34,10 @@ public abstract class Edificio {
     public float getValorVenta() {
         return this.coste / 2f;
     }
+    
+    public Solar getSolar() {
+    return this.solar; // o (Solar) this.casilla si el atributo sigue llamándose casilla
+}
 
     public void setDuenho(Jugador duenho) {
         this.duenho = duenho;

@@ -18,4 +18,11 @@ public class Impuesto extends Casilla {
     public Parking getParking() { return parking; }
     public void setParking(Parking parking) { this.parking = parking; }
     
+    @Override
+    public String infoCasilla() {
+        return "{\n"
+                + "  tipo: impuesto,\n"
+                + "  apagar: " + formato(this.impuesto) + "\n"
+                + "}";
+    }
 }
