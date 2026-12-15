@@ -86,10 +86,9 @@ public class Solar extends Propiedad{
     }
 
     @Override 
-    public void hipotecarCasilla(Jugador jugador) {
-        if (!this.edificios.isEmpty()){
-            System.out.println(jugador.getNombre() + " no puede hipotecar " + getNombre() + "sin antes vender todos sus edificios");
-            return;
+    public void hipotecarCasilla(Jugador jugador) throws HipotecaException {
+        if (perteneceAJugador(jugador) && !this.edificios.isEmpty()){
+            throw new HipotecaException(jugador.getNombre() + " no puede hipotecar " + getNombre() + ". Antes debe vender todos sus edificios.");
         }
         super.hipotecarCasilla(jugador);
     }
@@ -121,24 +120,20 @@ public class Solar extends Propiedad{
      * piscina un hotel y dos casas, pista de deporte dos hoteles. En un grupo de N solares
      * no puede haber más de N edificios de cada tipo (las casas solo se limitan a N cuando ya hay N hoteles).
      */
-    public void edificar(String tipoEdificio, Jugador solicitante) {
+    public void edificar(String tipoEdificio, Jugador solicitante) throws EdificacionException, SaldoInsuficienteException {
         if (!perteneceAJugador(solicitante)) {
-            System.out.println("No se puede edificar en " + getNombre() + " porque no pertenece a " + solicitante.getNombre() + ".");
-            return;
+            throw new EdificacionException("No se puede edificar en " + getNombre() + " porque no pertenece a " + solicitante.getNombre() + ".");
         }
         if (!estaAvatar(solicitante.getAvatar())) {
-            System.out.println("El avatar de " + solicitante.getNombre() + " no está en la casilla " + getNombre() + ".");
-            return;
+            throw new EdificacionException("El avatar de " + solicitante.getNombre() + " no está en la casilla " + getNombre() + ".");
         }
         Grupo grupo = getGrupo();
         if (grupo == null || !grupo.esDuenhoGrupo(solicitante)) {
-            System.out.println("No se puede edificar en " + getNombre() + " porque " + solicitante.getNombre()
+            throw new EdificacionException("No se puede edificar en " + getNombre() + " porque " + solicitante.getNombre()
                     + " no es dueño de todo el grupo " + (grupo == null ? "" : grupo.getColorGrupo()) + ".");
-            return;
         }
         if (grupo.tieneHipotecadas()) {
-            System.out.println("No se puede edificar en " + getNombre() + " porque hay propiedades hipotecadas en su grupo.");
-            return;
+            throw new EdificacionException("No se puede edificar en " + getNombre() + " porque hay propiedades hipotecadas en su grupo.");
         }
 
         int maxGrupo = grupo.getNumCasillas();
@@ -149,62 +144,52 @@ public class Solar extends Propiedad{
         switch (tipoEdificio.toLowerCase().trim()) {
             case "casa":
                 if (casas >= 4 || (grupo.contarEdificios("hotel") >= maxGrupo && grupo.contarEdificios("casa") >= maxGrupo)) {
-                    System.out.println("No se puede edificar ningún edificio más en esta casilla ni en el grupo al que la casilla pertenece.");
-                    return;
+                    throw new EdificacionException("No se puede edificar ningún edificio más en esta casilla ni en el grupo al que la casilla pertenece.");
                 }
                 nuevo = new Casa(this);
                 break;
 
             case "hotel":
                 if (casas < 4) {
-                    System.out.println("No se puede edificar un hotel, ya que no se dispone de cuatro casas.");
-                    return;
+                    throw new EdificacionException("No se puede edificar un hotel, ya que no se dispone de cuatro casas.");
                 }
                 if (grupo.contarEdificios("hotel") >= maxGrupo) {
-                    System.out.println("No se puede edificar ningún hotel más en esta casilla ni en el grupo al que la casilla pertenece.");
-                    return;
+                    throw new EdificacionException("No se puede edificar ningún hotel más en esta casilla ni en el grupo al que la casilla pertenece.");
                 }
                 nuevo = new Hotel(this);
                 break;
 
             case "piscina":
                 if (hoteles < 1) {
-                    System.out.println("No se puede edificar una piscina, ya que no se dispone de un hotel.");
-                    return;
+                    throw new EdificacionException("No se puede edificar una piscina, ya que no se dispone de un hotel.");
                 }
                 if (casas < 2) {
-                    System.out.println("No se puede edificar una piscina, ya que no se dispone de dos casas.");
-                    return;
+                    throw new EdificacionException("No se puede edificar una piscina, ya que no se dispone de dos casas.");
                 }
                 if (grupo.contarEdificios("piscina") >= maxGrupo) {
-                    System.out.println("No se puede edificar ninguna piscina más en esta casilla ni en el grupo al que la casilla pertenece.");
-                    return;
+                    throw new EdificacionException("No se puede edificar ninguna piscina más en esta casilla ni en el grupo al que la casilla pertenece.");
                 }
                 nuevo = new Piscina(this);
                 break;
 
             case "pista_deporte":
                 if (hoteles < 2) {
-                    System.out.println("No se puede edificar una pista de deporte, ya que no se dispone de dos hoteles.");
-                    return;
+                    throw new EdificacionException("No se puede edificar una pista de deporte, ya que no se dispone de dos hoteles.");
                 }
                 if (grupo.contarEdificios("pista_deporte") >= maxGrupo) {
-                    System.out.println("No se puede edificar ninguna pista de deporte más en esta casilla ni en el grupo al que la casilla pertenece.");
-                    return;
+                    throw new EdificacionException("No se puede edificar ninguna pista de deporte más en esta casilla ni en el grupo al que la casilla pertenece.");
                 }
                 nuevo = new PistaDeporte(this);
                 break;
 
             default:
-                System.out.println("Tipo de edificio incorrecto. Tipos: casa, hotel, piscina, pista_deporte.");
-                return;
+                throw new EdificacionException("Tipo de edificio incorrecto. Tipos: casa, hotel, piscina, pista_deporte.");
         }
 
         float precio = nuevo.getCoste();
         if (solicitante.getFortuna() < precio) {
-            System.out.println("La fortuna de " + solicitante.getNombre() + " no es suficiente para edificar "
+            throw new SaldoInsuficienteException("La fortuna de " + solicitante.getNombre() + " no es suficiente para edificar "
                     + Edificio.conArticulo(nuevo.getTipo()) + " en la casilla " + getNombre() + ".");
-            return;
         }
 
         // Al construir un hotel, las cuatro casas del solar se sustituyen por él.
@@ -223,24 +208,21 @@ public class Solar extends Propiedad{
         solicitante.anhadirEdificio(nuevo);
         solicitante.sumarGastos(precio);
         solicitante.getEstadisticas().sumarDineroInvertido(precio);
-        System.out.println("Se ha edificado " + Edificio.conArticulo(nuevo.getTipo()) + " en " + getNombre()
+        Juego.consola.imprimir("Se ha edificado " + Edificio.conArticulo(nuevo.getTipo()) + " en " + getNombre()
                 + ". La fortuna de " + solicitante.getNombre() + " se reduce en " + formato(precio) + "€.");
     }
 
-    public void venderEdificios(String tipoEdificio, int cantidad, Jugador solicitante) {
+    public void venderEdificios(String tipoEdificio, int cantidad, Jugador solicitante) throws EdificacionException {
         if (!perteneceAJugador(solicitante)) {
-            System.out.println("No se puede vender " + tipoEdificio + " en " + getNombre() + ". No pertenece a " + solicitante.getNombre() + ".");
-            return;
+            throw new EdificacionException("No se puede vender " + tipoEdificio + " en " + getNombre() + ". No pertenece a " + solicitante.getNombre() + ".");
         }
         String tipo = tipoEdificio.toLowerCase().trim();
         int disponibles = contarEdificios(tipo);
         if (disponibles == 0) {
-            System.out.println("No se puede vender " + tipo + " en " + getNombre() + ". No hay ningún edificio de ese tipo.");
-            return;
+            throw new EdificacionException("No se puede vender " + tipo + " en " + getNombre() + ". No hay ningún edificio de ese tipo.");
         }
         if (disponibles < cantidad) {
-            System.out.println("Solamente se pueden vender " + disponibles + " " + tipo + "(s) en " + getNombre() + ".");
-            return;
+            throw new EdificacionException("Solamente se pueden vender " + disponibles + " " + tipo + "(s) en " + getNombre() + ".");
         }
 
         int vendidos = 0;
@@ -256,7 +238,7 @@ public class Solar extends Propiedad{
         }
 
         solicitante.sumarFortuna(dineroRecibido);
-        System.out.println(solicitante.getNombre() + " ha vendido " + vendidos + " " + tipo + "(s) en " + getNombre()
+        Juego.consola.imprimir(solicitante.getNombre() + " ha vendido " + vendidos + " " + tipo + "(s) en " + getNombre()
                 + ", recibiendo " + formato(dineroRecibido) + "€. En la propiedad queda(n) "
                 + contarEdificios(tipo) + " " + tipo + "(s).");
     }

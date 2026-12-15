@@ -77,18 +77,16 @@ public abstract class Propiedad extends Casilla {
                 + "}";
     }
 
-    public void comprar(Jugador jugador) {
+    public void comprar(Jugador jugador) throws PropiedadNoDisponibleException, SaldoInsuficienteException {
         if (getDuenho() == null || !getDuenho().getNombre().equalsIgnoreCase("banca")) {
-            System.out.println("La casilla " + getNombre() + " ya pertenece a " + getDuenho());
-            return;
+            throw new PropiedadNoDisponibleException("La casilla " + getNombre() + " ya pertenece a "
+                    + (getDuenho() == null ? "nadie" : getDuenho().getNombre()) + ".");
         }
         if (!estaAvatar(jugador.getAvatar())){
-            System.out.println("El avatar de " + jugador.getNombre() + " no está en la casilla " + getNombre() + ".");
-            return;
+            throw new PropiedadNoDisponibleException("El avatar de " + jugador.getNombre() + " no está en la casilla " + getNombre() + ".");
         }
         if (jugador.getFortuna() < this.valor) {
-            System.out.println(jugador.getNombre() + " no tiene dinero suficiente para comprar " + getNombre() + ".");
-            return;
+            throw new SaldoInsuficienteException(jugador.getNombre() + " no tiene dinero suficiente para comprar " + getNombre() + ".");
         }
         Jugador banca = getDuenho();
         jugador.sumarGastos(this.valor);
@@ -96,7 +94,7 @@ public abstract class Propiedad extends Casilla {
         banca.eliminarPropiedad(this);
         jugador.anhadirPropiedad(this);
         jugador.getEstadisticas().sumarDineroInvertido(this.valor);
-        System.out.println("El jugador " + jugador.getNombre() + " compra la casilla " + getNombre() + " por "
+        Juego.consola.imprimir("El jugador " + jugador.getNombre() + " compra la casilla " + getNombre() + " por "
                 + formato(this.valor) + "€. Su fortuna actual es " + formato(jugador.getFortuna()) + "€.");
     }
 
@@ -108,7 +106,7 @@ public abstract class Propiedad extends Casilla {
     public boolean cobrarAlquilerA(Jugador actual, float aPagar) {
         if (actual.getFortuna() < aPagar) {
             actual.setDeuda(aPagar, getDuenho());
-            System.out.println(actual.getNombre() + " no tiene dinero suficiente para pagar el alquiler de " + formato(aPagar) + "€.");
+            Juego.consola.imprimir(actual.getNombre() + " no tiene dinero suficiente para pagar el alquiler de " + formato(aPagar) + "€.");
             return false;
         }
         actual.sumarGastos(aPagar);
@@ -116,45 +114,39 @@ public abstract class Propiedad extends Casilla {
         actual.getEstadisticas().sumarPagoAlquileres(aPagar);
         getDuenho().getEstadisticas().sumarCobroAlquileres(aPagar);
         sumarDineroAcumulado(aPagar);
-        System.out.println("Se han pagado " + formato(aPagar) + "€ de alquiler a " + getDuenho().getNombre() + ".");
+        Juego.consola.imprimir("Se han pagado " + formato(aPagar) + "€ de alquiler a " + getDuenho().getNombre() + ".");
         return true;
     }
 
-    public void hipotecarCasilla(Jugador solicitante){
+    public void hipotecarCasilla(Jugador solicitante) throws HipotecaException {
         if (!perteneceAJugador(solicitante)){
-            System.out.println(solicitante.getNombre() + " no puede hipotecar " + getNombre() + ". No es una propiedad que le pertenece.");
-            return;
+            throw new HipotecaException(solicitante.getNombre() + " no puede hipotecar " + getNombre() + ". No es una propiedad que le pertenece.");
         }
         if (this.hipotecada){
-            System.out.println(solicitante.getNombre() + " no puede hipotecar " + getNombre() + ". Ya está hipotecada.");
-            return;
+            throw new HipotecaException(solicitante.getNombre() + " no puede hipotecar " + getNombre() + ". Ya está hipotecada.");
         }
         if (this.hipoteca <= 0){
-            System.out.println(solicitante.getNombre() + " no puede hipotecar " + getNombre() + ". Este tipo de casilla no se puede hipotecar.");
-            return;
+            throw new HipotecaException(solicitante.getNombre() + " no puede hipotecar " + getNombre() + ". Este tipo de casilla no se puede hipotecar.");
         }
         solicitante.sumarFortuna(this.hipoteca);
         this.hipotecada = true;
-        System.out.println(solicitante.getNombre() + " recibe " + formato(this.hipoteca) + "€ por la hipoteca de " + getNombre() + "."
+        Juego.consola.imprimir(solicitante.getNombre() + " recibe " + formato(this.hipoteca) + "€ por la hipoteca de " + getNombre() + "."
                 + (grupo == null ? "" : " No puede recibir alquileres ni edificar en el grupo " + this.grupo.getColorGrupo() + "."));
     }
 
-    public void deshipotecarCasilla(Jugador solicitante){
+    public void deshipotecarCasilla(Jugador solicitante) throws HipotecaException, SaldoInsuficienteException {
         if (!perteneceAJugador(solicitante)){
-            System.out.println(solicitante.getNombre() + " no puede deshipotecar " + getNombre() + ". No es una propiedad que le pertenece.");
-            return;
+            throw new HipotecaException(solicitante.getNombre() + " no puede deshipotecar " + getNombre() + ". No es una propiedad que le pertenece.");
         }
         if (!this.hipotecada){
-            System.out.println(solicitante.getNombre() + " no puede deshipotecar " + getNombre() + ". No está hipotecada.");
-            return;
+            throw new HipotecaException(solicitante.getNombre() + " no puede deshipotecar " + getNombre() + ". No está hipotecada.");
         }
         if (solicitante.getFortuna() < this.hipoteca){
-            System.out.println(solicitante.getNombre() + " no tiene dinero suficiente para deshipotecar " + getNombre() + ".");
-            return;
+            throw new SaldoInsuficienteException(solicitante.getNombre() + " no tiene dinero suficiente para deshipotecar " + getNombre() + ".");
         }
         solicitante.sumarGastos(this.hipoteca);
         this.hipotecada = false;
-        System.out.println(solicitante.getNombre() + " paga " + (long) this.hipoteca + "€ por deshipotecar " + getNombre() + "."
+        Juego.consola.imprimir(solicitante.getNombre() + " paga " + (long) this.hipoteca + "€ por deshipotecar " + getNombre() + "."
                 + (grupo == null ? "" : " Ahora puede recibir alquileres y edificar en el grupo " + grupo.getColorGrupo() + "."));
     }
 

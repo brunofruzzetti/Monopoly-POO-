@@ -79,7 +79,7 @@ public class Avatar {
         this.lugar = destino;
         this.lugar.anhadirAvatar(this);
 
-        System.out.println("El avatar " + this.id + " avanza " + valorTirada + " posiciones, desde " + origen.getNombre() + " hasta " + destino.getNombre() + ".");
+        Juego.consola.imprimir("El avatar " + this.id + " avanza " + valorTirada + " posiciones, desde " + origen.getNombre() + " hasta " + destino.getNombre() + ".");
 
         // Comprobar si pasa o cae en la casilla de Salida
         if (suma >= 40) {
@@ -87,7 +87,7 @@ public class Avatar {
                 this.jugador.setVueltas(this.jugador.getVueltas() + 1);
                 this.jugador.sumarFortuna(Valor.SUMA_VUELTA);
                 this.jugador.getEstadisticas().sumarPasarSalida(Valor.SUMA_VUELTA);
-                System.out.println(this.jugador.getNombre() + " pasa por la Salida y cobra " + (long) Valor.SUMA_VUELTA + "€.");
+                Juego.consola.imprimir(this.jugador.getNombre() + " pasa por la Salida y cobra " + (long) Valor.SUMA_VUELTA + "€.");
             }
         }
     }

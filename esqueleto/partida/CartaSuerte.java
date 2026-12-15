@@ -2,6 +2,7 @@ package partida;
 
 import java.util.ArrayList;
 import monopoly.Casilla;
+import monopoly.Juego;
 import monopoly.Tablero;
 import monopoly.Valor;
 
@@ -13,8 +14,8 @@ public class CartaSuerte extends Carta {
 
     @Override
     public boolean accionar(Jugador jugador, Jugador banca, ArrayList<Jugador> jugadores, Tablero tablero) {
-        System.out.println(jugador.getNombre() + ", elige una carta: " + getId() + ".");
-        System.out.println("Accion: " + getDescripcion());
+        Juego.consola.imprimir(jugador.getNombre() + ", elige una carta: " + getId() + ".");
+        Juego.consola.imprimir("Accion: " + getDescripcion());
 
         switch (getId()) {
             case 1:
@@ -24,13 +25,13 @@ public class CartaSuerte extends Carta {
 
             case 2:
                 jugador.encarcelar(tablero.getPosiciones());
-                System.out.println(jugador.getNombre() + " va directamente a la carcel.");
+                Juego.consola.imprimir(jugador.getNombre() + " va directamente a la carcel.");
                 return true;
 
             case 3:
                 jugador.sumarFortuna(1000000f);
                 jugador.getEstadisticas().sumarPremios(1000000f);
-                System.out.println(jugador.getNombre() + " recibe 1000000€.");
+                Juego.consola.imprimir(jugador.getNombre() + " recibe 1000000€.");
                 return true;
 
             case 4:
@@ -38,7 +39,7 @@ public class CartaSuerte extends Carta {
                 int otros = jugadores.size() - 1;
                 float total = cuota * otros;
                 if (jugador.getFortuna() < total) {
-                    System.out.println(jugador.getNombre() + " no tiene suficiente dinero para pagar a todos (" + (long) total + "€.) Debe hipotecar una propiedad.");
+                    Juego.consola.imprimir(jugador.getNombre() + " no tiene suficiente dinero para pagar a todos (" + (long) total + "€.) Debe hipotecar una propiedad.");
                     return false;
                 }
                 jugador.sumarGastos(total);
@@ -47,7 +48,7 @@ public class CartaSuerte extends Carta {
                         j.sumarFortuna(cuota);
                     }
                 }
-                System.out.println(jugador.getNombre() + " paga 250000€ a cada jugador");
+                Juego.consola.imprimir(jugador.getNombre() + " paga 250000€ a cada jugador");
                 return true;
 
             case 5:
@@ -60,7 +61,7 @@ public class CartaSuerte extends Carta {
                 jugador.getAvatar().getLugar().eliminarAvatar(jugador.getAvatar());
                 jugador.getAvatar().setLugar(retroceso);
                 retroceso.anhadirAvatar(jugador.getAvatar());
-                System.out.println(jugador.getNombre() + " retrocede hasta " + retroceso.getNombre() + ".");
+                Juego.consola.imprimir(jugador.getNombre() + " retrocede hasta " + retroceso.getNombre() + ".");
                 return retroceso.evaluarCasilla(jugador, banca, 0, tablero, jugadores);
 
             case 6:
@@ -70,13 +71,13 @@ public class CartaSuerte extends Carta {
                 Casilla transporte = buscarTransporteMasCercano(jugador.getAvatar().getLugar(), tablero);
                 moverConPasoPorSalida(jugador, transporte, tablero);
                 if (transporte.getDuenho() == banca) {
-                    System.out.println(transporte.getNombre() + " no tiene dueño. Puedes comprarla si lo deseas.");
+                    Juego.consola.imprimir(transporte.getNombre() + " no tiene dueño. Puedes comprarla si lo deseas.");
                     return true;
                 } else if (transporte.getDuenho() != jugador) {
                     float doble = Valor.ALQUILER_TRANSPORTE * 2.0f;
                     if (jugador.getFortuna() < doble) {
                         jugador.setDeuda(doble, transporte.getDuenho());
-                        System.out.println(jugador.getNombre() + " no tiene suficiente dinero para pagar el alquiler (" + (long) doble + "€ de alquiler).");
+                        Juego.consola.imprimir(jugador.getNombre() + " no tiene suficiente dinero para pagar el alquiler (" + (long) doble + "€ de alquiler).");
                         return false;
                     }
                     jugador.sumarGastos(doble);
@@ -84,7 +85,7 @@ public class CartaSuerte extends Carta {
                     jugador.getEstadisticas().sumarPagoAlquileres(doble);
                     transporte.getDuenho().getEstadisticas().sumarCobroAlquileres(doble);
                     transporte.sumarDineroAcumulado(doble);
-                    System.out.println(jugador.getNombre() + " paga " + (long) doble + "€ de alquiler a " + transporte.getDuenho().getNombre() + ".");
+                    Juego.consola.imprimir(jugador.getNombre() + " paga " + (long) doble + "€ de alquiler a " + transporte.getDuenho().getNombre() + ".");
                     return true;
                 }
                 return true;

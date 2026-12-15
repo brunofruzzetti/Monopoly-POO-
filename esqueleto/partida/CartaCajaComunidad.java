@@ -2,6 +2,7 @@ package partida;
 
 import java.util.ArrayList;
 import monopoly.Casilla;
+import monopoly.Juego;
 import monopoly.Tablero;
 import monopoly.Valor;
 
@@ -13,8 +14,8 @@ public class CartaCajaComunidad extends Carta {
 
     @Override
     public boolean accionar(Jugador jugador, Jugador banca, ArrayList<Jugador> jugadores, Tablero tablero) {
-        System.out.println(jugador.getNombre() + ", elige una carta: " + getId() + ".");
-        System.out.println("Accion: " + getDescripcion());
+        Juego.consola.imprimir(jugador.getNombre() + ", elige una carta: " + getId() + ".");
+        Juego.consola.imprimir("Accion: " + getDescripcion());
 
         switch (getId()) {
             case 1:
@@ -22,7 +23,7 @@ public class CartaCajaComunidad extends Carta {
 
             case 2:
                 jugador.encarcelar(tablero.getPosiciones());
-                System.out.println(jugador.getNombre() + " va directamente a la carcel.");
+                Juego.consola.imprimir(jugador.getNombre() + " va directamente a la carcel.");
                 return true;
 
             case 3:
@@ -33,13 +34,13 @@ public class CartaCajaComunidad extends Carta {
                 jugador.sumarFortuna(Valor.SUMA_VUELTA);
                 jugador.setVueltas(jugador.getVueltas() + 1);
                 jugador.getEstadisticas().sumarPasarSalida(Valor.SUMA_VUELTA);
-                System.out.println(jugador.getNombre() + " se coloca en la Salida y cobra 2.000.000€.");
+                Juego.consola.imprimir(jugador.getNombre() + " se coloca en la Salida y cobra 2.000.000€.");
                 return true;
 
             case 4:
                 jugador.sumarFortuna(500000f);
                 jugador.getEstadisticas().sumarPremios(500000f);
-                System.out.println(jugador.getNombre() + " recibe 500000€ de Hacienda.");
+                Juego.consola.imprimir(jugador.getNombre() + " recibe 500000€ de Hacienda.");
                 return true;
 
             case 5:
@@ -47,7 +48,7 @@ public class CartaCajaComunidad extends Carta {
                 jugador.getAvatar().getLugar().eliminarAvatar(jugador.getAvatar());
                 jugador.getAvatar().setLugar(retrocedo);
                 retrocedo.anhadirAvatar(jugador.getAvatar());
-                System.out.println(jugador.getNombre() + " retrocede hasta Solar1.");
+                Juego.consola.imprimir(jugador.getNombre() + " retrocede hasta Solar1.");
                 return retrocedo.evaluarCasilla(jugador, banca, 0, tablero, jugadores);
 
             case 6:

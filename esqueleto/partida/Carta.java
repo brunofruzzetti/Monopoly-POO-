@@ -2,6 +2,7 @@ package partida;
 
 import java.util.ArrayList;
 import monopoly.Casilla;
+import monopoly.Juego;
 import monopoly.Parking;
 import monopoly.Tablero;
 import monopoly.Valor;
@@ -33,18 +34,18 @@ public abstract class Carta {
             jugador.sumarFortuna(Valor.SUMA_VUELTA);
             jugador.setVueltas(jugador.getVueltas() + 1);
             jugador.getEstadisticas().sumarPasarSalida(Valor.SUMA_VUELTA);
-            System.out.println(jugador.getNombre() + " pasa por la casilla de Salida y cobra " + (long) Valor.SUMA_VUELTA + " euros.");
+            Juego.consola.imprimir(jugador.getNombre() + " pasa por la casilla de Salida y cobra " + (long) Valor.SUMA_VUELTA + " euros.");
         }
         jugador.getAvatar().getLugar().eliminarAvatar(jugador.getAvatar());
         jugador.getAvatar().setLugar(destino);
         destino.anhadirAvatar(jugador.getAvatar());
-        System.out.println(jugador.getNombre() + " se desplaza hasta " + destino.getNombre() + ".");
+        Juego.consola.imprimir(jugador.getNombre() + " se desplaza hasta " + destino.getNombre() + ".");
     }
 
     protected boolean cobrarOForzarHipoteca(Jugador jugador, Tablero tablero, float cantidad, String motivo) {
         if (jugador.getFortuna() < cantidad) {
             jugador.setDeuda(cantidad, null);
-            System.out.println(jugador.getNombre() + " no tiene suficiente dinero para pagar " + (long) cantidad + "€. Debe hipotecar una propiedad.");
+            Juego.consola.imprimir(jugador.getNombre() + " no tiene suficiente dinero para pagar " + (long) cantidad + "€. Debe hipotecar una propiedad.");
             return false;
         }
         jugador.sumarGastos(cantidad);
@@ -53,7 +54,7 @@ public abstract class Carta {
         if (parking instanceof Parking) {
             ((Parking) parking).sumarValor(cantidad);
         }
-        System.out.println(jugador.getNombre() + " paga " + (long) cantidad + "€ por " + motivo + ".");
+        Juego.consola.imprimir(jugador.getNombre() + " paga " + (long) cantidad + "€ por " + motivo + ".");
         return true;
     }
 }
